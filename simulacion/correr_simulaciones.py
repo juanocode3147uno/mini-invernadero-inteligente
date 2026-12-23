@@ -1,6 +1,7 @@
 """Simulacion del firmware del mini invernadero en el PC (Tabla IV del informe).
 
-Compila ../firmware/mini_invernadero/mini_invernadero.ino SIN CAMBIOS junto con
+Compila ../firmware/version_21dic/mini_invernadero/mini_invernadero.ino (la version
+que corrio en la prueba hasta el 22/12 a las 13:21) SIN CAMBIOS junto con
 sim.cpp (maceta simulada) y stubs/ (sustitutos de Arduino.h y ESP32Servo.h), mas
 tres variantes que se generan aqui a partir del mismo archivo:
   - inicial:   Kp = 0.15 y banda muerta de 2 puntos (version original del codigo)
@@ -12,7 +13,7 @@ Requiere g++ (C++17) y Python 3. Uso:  python3 correr_simulaciones.py
 import math, os, re, subprocess, sys, tempfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-FW = os.path.join(AQUI, '..', 'firmware', 'mini_invernadero', 'mini_invernadero.ino')
+FW = os.path.join(AQUI, '..', 'firmware', 'version_21dic', 'mini_invernadero', 'mini_invernadero.ino')
 TMP = os.path.join(AQUI, 'build')
 SEMILLAS = [1, 2, 3, 4, 5]
 

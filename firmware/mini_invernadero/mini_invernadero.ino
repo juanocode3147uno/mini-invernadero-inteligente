@@ -136,7 +136,10 @@ bool autoDeseado = AUTO_AL_ARRANCAR;
 const float MAX_DOSIS_PULSO_ML = 10.0f;
 const float MAX_PULSO_S = 4.0f;
 const float MIN_PULSO_S = 0.50f;
-const float MAX_AGUA_DIA_ML = 50.0f;
+const float MAX_AGUA_DIA_ML = 150.0f;  // antes 50: se agotaba en pocas horas
+const unsigned long PRIMER_PID_MS = 60000UL; // primer calculo 1 min tras activar AUTO
+const int LECTURAS_BAJAS_PARA_RESERVA = 3;   // descarta ecos falsos sueltos
+int lecturasBajas = 0;
 const unsigned long DIA_MS = 86400000UL;
 float aguaDiaML = 0.0f;
 unsigned long tDia = 0;
@@ -322,7 +325,7 @@ void leerTanque() {
   int n = 0;
   for (int i = 0; i < 7; i++) {
     float d = leerDistanciaUna();
-    if (isfinite(d) && d >= 2.0f && d <= 35.0f) muestras[n++] = d;
+    if (isfinite(d) && d >= 2.0f && d <= 17.0f) muestras[n++] = d;
     delay(45);
   }
   if (n < 4) {
@@ -343,7 +346,17 @@ void leerTanque() {
     return;
   }
 
-  distanciaCrudaCM = mediana(muestras, n);
+  float crudaNueva = mediana(muestras, n);
+  float alturaNueva = DIST_FONDO_VACIO_CORREGIDA_CM - (crudaNueva + CORRECCION_US_CM);
+  // Si el tanque estaba bien, exigir varias lecturas bajas seguidas
+  // antes de creerle; mientras tanto se conserva la lectura anterior.
+  if (alturaNueva <= RESERVA_CM && !tanqueBajo) {
+    if (++lecturasBajas < LECTURAS_BAJAS_PARA_RESERVA) return;
+  } else {
+    lecturasBajas = 0;
+  }
+
+  distanciaCrudaCM = crudaNueva;
   distanciaCorregidaCM = distanciaCrudaCM + CORRECCION_US_CM;
   alturaAguaCM = limitar(DIST_FONDO_VACIO_CORREGIDA_CM - distanciaCorregidaCM,
                          0.0f, ALTURA_UTIL_CM);
@@ -381,7 +394,7 @@ bool iniciarDosisML(float ml, const char *detalle) {
   }
   float disponible = max(0.0f, volumenTanqueML - RESERVA_ML);
   float restanteDia = max(0.0f, MAX_AGUA_DIA_ML - aguaDiaML);
-  if (restanteDia <= 0.0f) {
+  if (restanteDia < caudalMLs * MIN_PULSO_S) { // ya no cabe ni el pulso minimo
     evento("RIEGO_BLOQUEADO", "NA", "limite_diario_de_agua_alcanzado");
     return false;
   }
@@ -566,9 +579,11 @@ void procesarComando(String cmd) {
       cerrarValvula("AUTO_no_habilitado_proteccion");
       evento("AUTO_BLOQUEADO", "NA", "verifique_sensores_reserva_y_valvula_cerrada");
     } else {
-      modoAuto = true;
-      reiniciarPID();
-      tPID = millis();
+      if (!modoAuto) { // repetir "a" ya no reinicia el reloj del PID
+        modoAuto = true;
+        reiniciarPID();
+        tPID = millis() - (PID_PERIOD_MS - PRIMER_PID_MS);
+      }
       evento("MODO", "AUTO", "PID_habilitado_por_comando_explicito");
     }
   }
@@ -719,7 +734,7 @@ void loop() {
       !falloHumedad && !falloUltrasonido && !tanqueBajo) {
     modoAuto = true;
     reiniciarPID();
-    tPID = ahora;
+    tPID = ahora - (PID_PERIOD_MS - PRIMER_PID_MS);
     evento("MODO", "AUTO", "activado_automaticamente");
   }
 

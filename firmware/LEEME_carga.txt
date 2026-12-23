@@ -22,7 +22,7 @@ CON AGUA (manguera a un recipiente, no a la planta)
 El automatico arranca solo (AUTO_AL_ARRANCAR). Para pruebas manuales envie 85;
 vuelve con "a" o reiniciando.
 
-PRUEBA DE 72 H
+PRUEBA CONTINUA
 Cerrar el Monitor Serial, ajustar COM_PORT en MATLAB y ejecutar
 registro_invernadero_MATLAB_CORREGIDO. Desactivar la suspension del PC.
 Genera Escritorio\MiniInvernadero\registro_invernadero.txt y registro_72h.csv.
@@ -30,7 +30,7 @@ La columna humedad_suelo_pct es un indice relativo, NO % V/V calibrado.
 
 AJUSTES (arriba en el .ino)
 LIMITE_APERTURA_0_MS : 0 = sin limite; 8000 = cierra "0" a los 8 s.
-MAX_AGUA_DIA_ML      : 50 mL por 24 h.
+MAX_AGUA_DIA_ML      : 150 mL por 24 h (50 en la version de version_21dic).
 USAR_POTENCIOMETRO   : true solo si hay un potenciometro de 10k en GPIO35.
 
 TELEMETRIA

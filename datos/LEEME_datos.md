@@ -1,6 +1,6 @@
 # Datos de la prueba
 
-Prueba continua con el firmware de `firmware/` y la consigna en 38, del 21/12/2026 al [completar: fecha y hora del final] (36 h de registro). Los archivos los genera `matlab/registro_invernadero_MATLAB_CORREGIDO.m` y se copian aquí sin editar:
+Prueba continua con la consigna en 38, del 21/12/2026 a las 08:19 al 22/12/2026 a las 20:33 (36 h de registro). Hasta el 22/12 a las 13:21 corrió el firmware de `firmware/version_21dic/` y desde entonces la versión revisada de `firmware/mini_invernadero/`. Los archivos los genera `matlab/registro_invernadero_MATLAB_CORREGIDO.m` y se copian aquí sin editar:
 
 - `registro_invernadero.txt`: todas las líneas del ESP32, separadas por `;`.
 - `registro_72h.csv`: un resumen cada 60 s, en el formato del enunciado.
