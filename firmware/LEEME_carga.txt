@@ -1,0 +1,40 @@
+MINI INVERNADERO - CARGA Y PRUEBA
+
+CARGA (Arduino IDE)
+1. Gestor de placas: "esp32" (Espressif). Placa: ESP32 Dev Module (o la suya).
+2. Gestor de bibliotecas: "ESP32Servo".
+3. Abrir mini_invernadero/mini_invernadero.ino y subir.
+4. Monitor Serial a 115200.
+
+CONEXIONES
+Humedad AO: GPIO34 | TRIG: GPIO5 | ECHO: GPIO18 (con divisor) | Servo: GPIO19
+Servo con fuente externa de 5 V y GND comun.
+
+PRIMERA PRUEBA, SIN AGUA
+1. Con el servo en reposo (abierto), al encender debe girar a cerrado.
+2. "0" abre y se queda; "85" cierra.
+3. "abre1" abre 1 s y cierra.
+4. "h" y "d": comparar las lecturas con la realidad.
+
+CON AGUA (manguera a un recipiente, no a la planta)
+1. "dosis5", medir el volumen real y compararlo con la estimacion.
+2. "0" y esperar la reserva (3 cm): debe cerrar solo.
+El automatico arranca solo (AUTO_AL_ARRANCAR). Para pruebas manuales envie 85;
+vuelve con "a" o reiniciando.
+
+PRUEBA DE 72 H
+Cerrar el Monitor Serial, ajustar COM_PORT en MATLAB y ejecutar
+registro_invernadero_MATLAB_CORREGIDO. Desactivar la suspension del PC.
+Genera Escritorio\MiniInvernadero\registro_invernadero.txt y registro_72h.csv.
+La columna humedad_suelo_pct es un indice relativo, NO % V/V calibrado.
+
+AJUSTES (arriba en el .ino)
+LIMITE_APERTURA_0_MS : 0 = sin limite; 8000 = cierra "0" a los 8 s.
+MAX_AGUA_DIA_ML      : 50 mL por 24 h.
+USAR_POTENCIOMETRO   : true solo si hay un potenciometro de 10k en GPIO35.
+
+TELEMETRIA
+En las lineas DATA y en el comando estado (d, h), si un dato no tiene lectura nueva se repite la ultima captura valida
+(en vez de NA). Las columnas fallo_humedad, fallo_ultrasonido y tanque_bajo indican si el
+dato esta vigente. El formato de 25 campos no cambia, asi que el .m funciona igual.
+Tiempos: HUMEDAD_CADA_MS, TANQUE_CADA_MS y TELEMETRIA_CADA_MS (arriba en el .ino).
